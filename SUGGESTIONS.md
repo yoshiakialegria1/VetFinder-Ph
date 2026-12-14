@@ -2,7 +2,7 @@
 
 ## Quick wins
 1. **Real clinic data.** Replace the sample list in `data/clinics.js` with verified clinics, starting with one city. Record a source and a "last verified" date for each one.
-2. **Map view.** Show the clinics on a map with [Leaflet](https://leafletjs.com) and OpenStreetMap (free, no API key), and add a "Get directions" link to each card.
+2. ~~**Map view.**~~ ✅ Done: Leaflet + OpenStreetMap with directions links. Next step: cluster markers (Leaflet.markercluster) once there are many clinics.
 3. **"Near me" sorting.** Use the browser's Geolocation API to sort clinics by distance.
 4. **Opening hours.** Store hours per day and show an "Open now" badge.
 5. **Emergency button.** A clear button that lists the nearest 24-hour clinics first.

@@ -1,6 +1,6 @@
 # VetFinder PH
 
-Find veterinary clinics in the Philippines. Search by name, city or service, filter by region, and show only 24-hour clinics.
+Find veterinary clinics in the Philippines. Search by name, city or service, filter by region, show only 24-hour clinics, and see every clinic on an OpenStreetMap map with directions.
 
 ## Run it in VS Code
 
@@ -17,6 +17,12 @@ npm start
 
 With the **Live Server** extension installed, you can also right-click `index.html` and choose **Open with Live Server**.
 
+## Map
+
+The map uses Leaflet with OpenStreetMap tiles, so it needs an internet connection but no API key. It follows the search and filters, **Show on map** zooms to a clinic, and **Directions** opens OpenStreetMap routing. To place a clinic on the map, give it `lat` and `lng` values in `data/clinics.js` (right-click a spot in Google Maps or OpenStreetMap to copy them).
+
+OpenStreetMap's free tiles are fine for development and light use. For heavy public traffic, follow their [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) or switch to a tile provider such as MapTiler or Stadia Maps.
+
 ## Project structure
 
 | File | Purpose |
@@ -24,7 +30,8 @@ With the **Live Server** extension installed, you can also right-click `index.ht
 | `index.html` | Page layout |
 | `styles.css` | Styling |
 | `app.js` | Search and filter logic |
-| `data/clinics.js` | Clinic list (**sample data, not real clinics**) |
+| `data/clinics.js` | Clinic list with `lat`/`lng` for the map (**sample data, not real clinics**) |
+| `vendor/leaflet/` | [Leaflet](https://leafletjs.com) 1.9.4 map library (BSD-2 licence), included so no CDN is needed |
 | `server.js` | Small local web server, no dependencies |
 | `.vscode/launch.json` | Lets F5 run the app |
 
