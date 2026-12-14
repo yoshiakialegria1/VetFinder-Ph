@@ -3,7 +3,6 @@ const clinics = (window.CLINICS || []).map((c, i) => ({ ...c, id: i }));
 const $ = (id) => document.getElementById(id);
 const search = $("search"), region = $("region"), sort = $("sort"), chips = $("chips");
 const finder = $("finder"), viewToggle = $("view-toggle");
-const PH_CENTER = [12.8797, 121.774];
 const hasCoords = (c) => typeof c.lat === "number" && typeof c.lng === "number";
 const isMobile = () => matchMedia("(max-width: 860px)").matches;
 
@@ -45,57 +44,27 @@ function syncUrl() {
   history.replaceState(null, "", p.toString() ? `?${p}` : location.pathname);
 }
 
-// ---- Map ----
-let map = null;
+// ---- Map (3D, see map3d.js) ----
 let lastList = [];
-const markers = new Map();
-const markerLayer = window.L ? L.layerGroup() : null;
-
-if (window.L) {
-  map = L.map("map", { zoomControl: false }).setView(PH_CENTER, 6);
-  L.control.zoom({ position: "topright" }).addTo(map);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  }).addTo(map);
-  markerLayer.addTo(map);
-
-  clinics.filter(hasCoords).forEach((c) => {
-    const marker = L.marker([c.lat, c.lng], { title: c.name }).bindPopup(`
-      <h3>${esc(c.name)}</h3>
-      <p>${esc(c.city)}, ${esc(c.region)}${c.open24h ? " · <strong style='color:#dc2626'>Open 24h</strong>" : ""}</p>
-      <div class="popup-actions">
-        <a class="btn btn-primary btn-sm" href="${telHref(c.phone)}">${icon("phone")} Call</a>
-        <a class="btn btn-ghost btn-sm" href="${directionsUrl(c)}" target="_blank" rel="noopener">${icon("nav")} Directions</a>
-      </div>`);
-    marker.on("click", () => highlightCard(c.id, true));
-    markers.set(c.id, marker);
-  });
-} else {
+const mapReady = window.VetMap && VetMap.init($("map"), clinics, {
+  onSelect: (id) => highlightCard(id, true),
+  telHref,
+  directionsUrl,
+});
+if (!mapReady) {
   $("map").classList.add("map-error");
-  $("map").textContent = "The map could not be loaded.";
+  $("map").textContent = "The map could not be loaded. Your browser may not support WebGL.";
 }
 
 function updateMap(list) {
   lastList = list;
-  if (!map) return;
-  map.stop(); // cancel any running zoom animation
-  markerLayer.clearLayers();
-  const shown = list.filter((c) => markers.has(c.id)).map((c) => markers.get(c.id));
-  shown.forEach((m) => markerLayer.addLayer(m));
-  if (shown.length === 1) map.setView(shown[0].getLatLng(), 14);
-  else if (shown.length > 1) map.fitBounds(L.featureGroup(shown).getBounds(), { padding: [50, 50], maxZoom: 14 });
-  else map.setView(PH_CENTER, 6);
+  if (mapReady && !(isMobile() && finder.dataset.view === "list")) VetMap.show(list);
 }
 
 function showOnMap(id) {
-  const marker = markers.get(id);
-  if (!marker) return;
-  if (isMobile()) setView("map");
-  map.stop();
-  map.invalidateSize();
-  map.setView(marker.getLatLng(), 15, { animate: false });
-  marker.openPopup();
+  if (!mapReady) return;
+  if (isMobile()) setView("map", { refit: false });
+  VetMap.focus(id);
   highlightCard(id, false);
 }
 
@@ -108,12 +77,12 @@ function highlightCard(id, scroll) {
 }
 
 // ---- Mobile list/map toggle ----
-function setView(view) {
+function setView(view, { refit = true } = {}) {
   finder.dataset.view = view;
   viewToggle.innerHTML = view === "list" ? `${icon("map")}<span>Show map</span>` : `${icon("list")}<span>Show list</span>`;
-  if (view === "map" && map) {
-    map.invalidateSize();
-    if (!map.getContainer().querySelector(".leaflet-popup")) updateMap(lastList);
+  if (view === "map" && mapReady) {
+    VetMap.resize();
+    if (refit) VetMap.show(lastList);
   }
 }
 viewToggle.addEventListener("click", () => setView(finder.dataset.view === "list" ? "map" : "list"));

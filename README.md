@@ -1,6 +1,6 @@
 # VetFinder PH
 
-Find veterinary clinics in the Philippines. Search by name, city or service, filter by region, show only 24-hour clinics, and see every clinic on an OpenStreetMap map with directions.
+Find veterinary clinics in the Philippines. Search by name, city or service, filter by region, show only 24-hour clinics, and explore every clinic on a realistic 3D map with directions.
 
 ## Run it in VS Code
 
@@ -21,11 +21,20 @@ With the **Live Server** extension installed, you can also right-click `index.ht
 
 The finder reads filters from the URL, so you can link straight to a search, for example `find.html?q=cebu`, `find.html?open24h=1`, `find.html?region=NCR` or `find.html?service=Vaccination`.
 
-## Map
+## 3D map
 
-The map uses Leaflet with OpenStreetMap tiles, so it needs an internet connection but no API key. It follows the search and filters, **Show on map** zooms to a clinic, and **Directions** opens OpenStreetMap routing. To place a clinic on the map, give it `lat` and `lng` values in `data/clinics.js` (right-click a spot in Google Maps or OpenStreetMap to copy them).
+The finder uses [MapLibre GL JS](https://maplibre.org) 5.24.1 (included in `vendor/maplibre-gl/`, BSD-3 licence). It needs an internet connection but **no API key**.
 
-OpenStreetMap's free tiles are fine for development and light use. For heavy public traffic, follow their [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) or switch to a tile provider such as MapTiler or Stadia Maps.
+- **Streets:** [OpenFreeMap](https://openfreemap.org) vector map with 3D buildings, which show when you zoom in close.
+- **Satellite:** Esri World Imagery with place names.
+- **3D / 2D button:** turns real terrain elevation (Mapzen / AWS Terrain Tiles) and the tilted camera on or off.
+- Click a clinic card or pin to fly to it in 3D. Drag with the right mouse button (or two fingers on a phone) to tilt and rotate.
+- If the street map can't be loaded, the map switches to satellite view automatically.
+- Needs a browser with WebGL (every modern browser has it).
+
+To place a clinic on the map, give it `lat` and `lng` values in `data/clinics.js` (right-click a spot in Google Maps or OpenStreetMap to copy them). For debugging, the map is available in the browser console as `VetMap.map`.
+
+**Before you launch publicly:** OpenFreeMap and AWS Terrain Tiles are free with no limits. Esri satellite imagery is free for development and light use, but check [Esri's terms](https://www.esri.com/en-us/legal/terms/full-master-agreement) for a public site, or swap it for a provider such as MapTiler.
 
 ## Project structure
 
@@ -38,7 +47,8 @@ OpenStreetMap's free tiles are fine for development and light use. For heavy pub
 | `styles.css` | Shared styles for both pages |
 | `icons.js` | Shared SVG icons |
 | `data/clinics.js` | Clinic list with `lat`/`lng` for the map (**sample data, not real clinics**) |
-| `vendor/leaflet/` | [Leaflet](https://leafletjs.com) 1.9.4 map library (BSD-2 licence), included so no CDN is needed |
+| `map3d.js` | 3D map: styles, terrain, pins and camera |
+| `vendor/maplibre-gl/` | MapLibre GL JS map library, included so no CDN is needed |
 | `server.js` | Small local web server, no dependencies |
 | `.vscode/launch.json` | Lets F5 run the app |
 

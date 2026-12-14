@@ -2,7 +2,7 @@
 
 ## Quick wins
 1. **Real clinic data.** Replace the sample list in `data/clinics.js` with verified clinics, starting with one city. Record a source and a "last verified" date for each one.
-2. ~~**Map view.**~~ ✅ Done: Leaflet + OpenStreetMap with directions links. Next step: cluster markers (Leaflet.markercluster) once there are many clinics.
+2. ~~**Map view.**~~ ✅ Done: realistic 3D map (MapLibre) with terrain, 3D buildings and satellite view. Next step: cluster pins (MapLibre has built-in clustering for GeoJSON sources) once there are many clinics.
 3. **"Near me" sorting.** Use the browser's Geolocation API to sort clinics by distance.
 4. **Opening hours.** Store hours per day and show an "Open now" badge.
 5. **Emergency button.** A clear button that lists the nearest 24-hour clinics first.
