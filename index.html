@@ -3,33 +3,157 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VetFinder PH</title>
-  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <title>VetFinder PH — Find a vet near you</title>
+  <meta name="description" content="Find veterinary clinics across the Philippines. Search by city or service and find 24-hour emergency vets." />
+  <meta name="theme-color" content="#0f766e" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header>
-    <h1>🐾 VetFinder PH</h1>
-    <p>Find veterinary clinics near you in the Philippines</p>
+  <script src="icons.js"></script>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">
+        <span class="logo-mark"><svg class="icon"><use href="#i-paw"/></svg></span>
+        <span>VetFinder <em>PH</em></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#regions">Regions</a>
+        <a class="btn btn-primary btn-sm" href="find.html">Find a vet</a>
+      </nav>
+    </div>
   </header>
 
   <main>
-    <section class="filters">
-      <input id="search" type="search" placeholder="Search by clinic, city or service…" />
-      <select id="region"><option value="">All regions</option></select>
-      <label><input id="open24h" type="checkbox" /> Open 24 hours</label>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow"><svg class="icon"><use href="#i-heart"/></svg> Made for Filipino pet owners</span>
+          <h1>Find a trusted vet <span class="hl">near you</span>, fast.</h1>
+          <p class="lead">Search veterinary clinics across the Philippines by city or service, see them on a map, and call or get directions in one tap.</p>
+
+          <form class="hero-search" action="find.html" method="get" role="search">
+            <label class="field">
+              <svg class="icon"><use href="#i-search"/></svg>
+              <span class="sr-only">Search clinics</span>
+              <input name="q" type="search" placeholder="City, clinic or service" autocomplete="off" />
+            </label>
+            <button class="btn btn-primary" type="submit">Search</button>
+          </form>
+
+          <div class="quick" aria-label="Quick searches">
+            <a class="urgent" href="find.html?open24h=1"><svg class="icon"><use href="#i-alert"/></svg> Emergency 24/7</a>
+            <a href="find.html?service=Vaccination"><svg class="icon"><use href="#i-syringe"/></svg> Vaccination</a>
+            <a href="find.html?service=Spay%2FNeuter">Kapon (spay/neuter)</a>
+            <a href="find.html?service=Exotic%20pets">Exotic pets</a>
+          </div>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="preview-card">
+            <span class="badge badge-24">Open 24h</span>
+            <h3>Emergency care, any hour</h3>
+            <p>Filter to clinics that never close.</p>
+          </div>
+          <div class="preview-card">
+            <span class="tag">Map view</span>
+            <h3>See every clinic on a map</h3>
+            <p>Directions straight from OpenStreetMap.</p>
+          </div>
+          <div class="preview-card">
+            <span class="tag">One tap</span>
+            <h3>Call the clinic directly</h3>
+            <p>No sign-up needed.</p>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <div id="map" class="map" role="region" aria-label="Map of clinics"></div>
+    <section class="stats" aria-label="Directory size">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat"><strong id="stat-clinics">–</strong><span>clinics listed</span></div>
+          <div class="stat"><strong id="stat-regions">–</strong><span>regions covered</span></div>
+          <div class="stat"><strong id="stat-24h">–</strong><span>open 24 hours</span></div>
+        </div>
+      </div>
+    </section>
 
-    <p id="count" class="count"></p>
-    <section id="results" class="results"></section>
+    <section class="section" id="how">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">How it works</span>
+          <h2>From worried to sorted in three steps</h2>
+          <p>No account, no app download. It works on any phone.</p>
+        </div>
+        <div class="steps">
+          <div class="step"><h3>Search</h3><p>Type your city, a clinic name, or what your pet needs, like vaccination or grooming.</p></div>
+          <div class="step"><h3>Compare</h3><p>Filter by region, service or 24-hour availability, and see every match on the map.</p></div>
+          <div class="step"><h3>Go</h3><p>Call the clinic with one tap or open turn-by-turn directions.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">Features</span>
+          <h2>Everything you need when your pet needs care</h2>
+        </div>
+        <div class="features">
+          <div class="feature"><div class="feature-icon"><svg class="icon"><use href="#i-alert"/></svg></div><h3>24/7 emergency filter</h3><p>Quickly see which clinics are open around the clock for emergencies.</p></div>
+          <div class="feature"><div class="feature-icon"><svg class="icon"><use href="#i-map"/></svg></div><h3>Interactive map</h3><p>Every clinic is pinned on an OpenStreetMap map that follows your filters.</p></div>
+          <div class="feature"><div class="feature-icon"><svg class="icon"><use href="#i-steth"/></svg></div><h3>Search by service</h3><p>Find vaccination, surgery, dental care, kapon, grooming and exotic pet care.</p></div>
+          <div class="feature"><div class="feature-icon"><svg class="icon"><use href="#i-phone"/></svg></div><h3>One-tap calling</h3><p>Phone numbers are tap-to-call so you reach the clinic in seconds.</p></div>
+          <div class="feature"><div class="feature-icon"><svg class="icon"><use href="#i-nav"/></svg></div><h3>Directions</h3><p>Get a route to the clinic from wherever you are.</p></div>
+          <div class="feature"><div class="feature-icon"><svg class="icon"><use href="#i-phone-small"/></svg></div><h3>Mobile friendly</h3><p>Designed for phones first, with a light page that loads quickly on mobile data.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="regions">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">Browse</span>
+          <h2>Find clinics by region</h2>
+          <p>From Luzon to Visayas to Mindanao.</p>
+        </div>
+        <div class="regions" id="region-list"></div>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="cta">
+        <div>
+          <h2>Own or work at a veterinary clinic?</h2>
+          <p>Clinic listings are coming soon. Help pet owners in your area find you.</p>
+        </div>
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+          <a class="btn btn-primary" href="find.html">Browse clinics</a>
+          <span class="btn btn-ghost" aria-disabled="true">Listing: coming soon</span>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <footer>Sample data only — not real clinics.</footer>
+  <footer class="site-footer">
+    <div class="container">
+      <a class="logo" href="index.html">
+        <span class="logo-mark"><svg class="icon"><use href="#i-paw"/></svg></span>
+        <span>VetFinder <em>PH</em></span>
+      </a>
+      <div class="footer-links">
+        <a href="find.html">Find a vet</a>
+        <a href="#how">How it works</a>
+        <a href="#regions">Regions</a>
+      </div>
+      <p class="disclaimer">The clinics currently listed are sample data for development, not real clinics. Map data © OpenStreetMap contributors. In an emergency, call the clinic before you travel.</p>
+    </div>
+  </footer>
 
-  <script src="vendor/leaflet/leaflet.js"></script>
   <script src="data/clinics.js"></script>
-  <script src="app.js"></script>
+  <script src="landing.js"></script>
 </body>
 </html>

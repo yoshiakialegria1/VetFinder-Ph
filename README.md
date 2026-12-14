@@ -7,7 +7,7 @@ Find veterinary clinics in the Philippines. Search by name, city or service, fil
 You need [Node.js](https://nodejs.org) 18 or newer. There is nothing to install.
 
 1. Open the `VetFinder-Ph` folder in VS Code (**File → Open Folder…**). Open the folder itself, not a single file.
-2. Press **F5** (or go to **Run and Debug → Run VetFinder PH**). Your browser opens at http://localhost:3000.
+2. Press **F5** (or go to **Run and Debug → Run VetFinder PH**). Your browser opens the landing page at http://localhost:3000. The finder is at http://localhost:3000/find.html.
 
 Or run it from the terminal (**Terminal → New Terminal**):
 
@@ -16,6 +16,10 @@ npm start
 ```
 
 With the **Live Server** extension installed, you can also right-click `index.html` and choose **Open with Live Server**.
+
+## Finder links
+
+The finder reads filters from the URL, so you can link straight to a search, for example `find.html?q=cebu`, `find.html?open24h=1`, `find.html?region=NCR` or `find.html?service=Vaccination`.
 
 ## Map
 
@@ -27,9 +31,12 @@ OpenStreetMap's free tiles are fine for development and light use. For heavy pub
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Page layout |
-| `styles.css` | Styling |
-| `app.js` | Search and filter logic |
+| `index.html` | Landing page |
+| `landing.js` | Fills in the landing page stats and region cards |
+| `find.html` | Clinic finder (list + map) |
+| `app.js` | Finder search, filters and map logic |
+| `styles.css` | Shared styles for both pages |
+| `icons.js` | Shared SVG icons |
 | `data/clinics.js` | Clinic list with `lat`/`lng` for the map (**sample data, not real clinics**) |
 | `vendor/leaflet/` | [Leaflet](https://leafletjs.com) 1.9.4 map library (BSD-2 licence), included so no CDN is needed |
 | `server.js` | Small local web server, no dependencies |
