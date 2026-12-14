@@ -214,6 +214,7 @@ h1, h2, h3 { line-height: 1.2; letter-spacing: -.01em; }
 .kind { display: flex; align-items: center; gap: .35rem; margin: .25rem 0 0; font-size: .85rem; font-weight: 600; }
 .kind-bite { color: var(--bite); }
 .loc { display: flex; align-items: center; gap: .35rem; color: var(--muted); margin: .25rem 0 .6rem; font-size: .92rem; }
+.more { width: 100%; justify-content: center; }
 .addr { color: var(--muted); margin: -.4rem 0 .6rem; font-size: .85rem; overflow-wrap: anywhere; }
 .badge { flex: none; display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 700; }
 .badge-24 { background: var(--danger-tint); color: var(--danger); }
