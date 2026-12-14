@@ -93,15 +93,17 @@
   function makePin(clinic) {
     const el = document.createElement("button");
     el.type = "button";
-    el.className = "pin" + (clinic.open24h ? " pin-24" : "");
-    el.setAttribute("aria-label", clinic.name);
-    el.innerHTML = '<span class="pin-head"><svg class="icon"><use href="#i-paw"/></svg></span>';
+    const bite = clinic.type === "bite";
+    el.className = "pin" + (bite ? " pin-bite" : clinic.open24h ? " pin-24" : "");
+    el.setAttribute("aria-label", bite ? `${clinic.name}, animal bite center` : clinic.name);
+    el.innerHTML = `<span class="pin-head"><svg class="icon"><use href="#i-${bite ? "syringe" : "paw"}"/></svg></span>`;
     return el;
   }
 
   function popupHtml(c, telHref, directionsUrl) {
     return `
       <h3>${esc(c.name)}</h3>
+      ${c.type === "bite" ? '<p class="kind kind-bite">Animal bite center</p>' : ""}
       <p>${esc(c.city)}, ${esc(c.region)}${c.open24h ? " · <strong style='color:#dc2626'>Open 24h</strong>" : ""}</p>
       <div class="popup-actions">
         <a class="btn btn-primary btn-sm" href="${telHref(c.phone)}"><svg class="icon"><use href="#i-phone"/></svg> Call</a>

@@ -1,6 +1,6 @@
 // Landing page: fill in the stats and region cards from the clinic data.
 (function () {
-  const clinics = window.CLINICS || [];
+  const clinics = (window.CLINICS || []).filter((c) => c.type !== "bite");
   const byRegion = {};
   clinics.forEach((c) => (byRegion[c.region] = (byRegion[c.region] || 0) + 1));
 
