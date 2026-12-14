@@ -1,0 +1,11 @@
+{
+  "name": "vetfinder-ph",
+  "version": "0.1.0",
+  "description": "Find veterinary clinics in the Philippines",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": { "node": ">=18" }
+}

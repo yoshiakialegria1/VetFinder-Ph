@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find a vet — VetFinder PH</title>
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="finder-page">
+  <script src="icons.js"></script>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">
+        <span class="logo-mark"><svg class="icon"><use href="#i-paw"/></svg></span>
+        <span>VetFinder <em>PH</em></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="find.html" aria-current="page">Find a vet</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="toolbar" aria-label="Search and filters">
+    <div class="container">
+      <label class="search-box">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <span class="sr-only">Search clinics</span>
+        <input id="search" type="search" placeholder="Search clinic, city or service…" autocomplete="off" />
+      </label>
+      <label class="sr-only" for="region">Region</label>
+      <select id="region" class="select"><option value="">All regions</option></select>
+      <label class="sr-only" for="sort">Sort by</label>
+      <select id="sort" class="select">
+        <option value="name">Sort: A–Z</option>
+        <option value="24h">Sort: 24h first</option>
+        <option value="region">Sort: Region</option>
+      </select>
+      <div class="chips" id="chips" aria-label="Filter by service"></div>
+    </div>
+  </section>
+
+  <main class="finder" id="finder" data-view="list">
+    <section class="list-pane" aria-label="Clinic list">
+      <div class="list-head">
+        <p id="count" class="count" aria-live="polite"></p>
+        <button id="reset" class="link-btn" type="button" hidden>Clear filters</button>
+      </div>
+      <div id="results" class="results"></div>
+    </section>
+    <section class="map-pane" aria-label="Map">
+      <div id="map" class="map"></div>
+    </section>
+  </main>
+
+  <button id="view-toggle" class="view-toggle" type="button">
+    <svg class="icon"><use href="#i-map"/></svg><span>Show map</span>
+  </button>
+
+  <script src="vendor/maplibre-gl/maplibre-gl.js"></script>
+  <script src="data/clinics.js"></script>
+  <script src="map3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
