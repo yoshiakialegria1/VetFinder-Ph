@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VetFinder PH</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>🐾 VetFinder PH</h1>
+    <p>Find veterinary clinics near you in the Philippines</p>
+  </header>
+
+  <main>
+    <section class="filters">
+      <input id="search" type="search" placeholder="Search by clinic, city or service…" />
+      <select id="region"><option value="">All regions</option></select>
+      <label><input id="open24h" type="checkbox" /> Open 24 hours</label>
+    </section>
+
+    <p id="count" class="count"></p>
+    <section id="results" class="results"></section>
+  </main>
+
+  <footer>Sample data only — not real clinics.</footer>
+
+  <script src="data/clinics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
