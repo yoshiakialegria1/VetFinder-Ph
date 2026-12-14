@@ -52,7 +52,8 @@ To place a clinic on the map, give it `lat` and `lng` values in `data/clinics.js
 | `app.js` | Finder search, filters and map logic |
 | `styles.css` | Shared styles for both pages |
 | `icons.js` | Shared SVG icons |
-| `data/clinics.js` | Vet clinics and animal bite centers (`type: "bite"`) with `lat`/`lng` for the map (**sample data, not real places**) |
+| `data/clinics.js` | Vet clinics with `lat`/`lng` for the map (**sample data, not real places**) |
+| `data/bite-centers.js` | About 1,000 real animal bite centers (`type: "bite"`) in every region, from [Overture Maps](https://overturemaps.org) places data (release 2026-11-18.0, CDLA-Permissive-2.0). Public listings, **not checked one by one**: a place may have moved or closed |
 | `map3d.js` | 3D map: styles, terrain, pins and camera |
 | `vendor/maplibre-gl/` | MapLibre GL JS map library, included so no CDN is needed |
 | `server.js` | Small local web server, no dependencies |
