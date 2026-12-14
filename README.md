@@ -25,7 +25,7 @@ This opens http://localhost:3000. Use it when you later add features that browse
 
 ## Finder links
 
-The finder reads filters from the URL, so you can link straight to a search, for example `find.html?q=cebu`, `find.html?open24h=1`, `find.html?region=NCR`, `find.html?service=Grooming` or `find.html?bite=1` (animal bite centers only).
+The finder reads filters from the URL, so you can link straight to a search, for example `find.html?q=cebu`, `find.html?open24h=1`, `find.html?region=NCR`, `find.html?service=Vaccination` or `find.html?bite=1` (animal bite centers only).
 
 ## 3D map
 
@@ -52,7 +52,7 @@ To place a clinic on the map, give it `lat` and `lng` values in `data/clinics.js
 | `app.js` | Finder search, filters and map logic |
 | `styles.css` | Shared styles for both pages |
 | `icons.js` | Shared SVG icons |
-| `data/clinics.js` | About 2,300 real vet clinics and animal hospitals in every region, from the same Overture Maps release. Public listings, **not checked one by one**. Services and 24-hour status are read from the clinic name only, so they are incomplete |
+| `data/clinics.js` | Vet clinics with `lat`/`lng` for the map (**sample data, not real places**) |
 | `data/bite-centers.js` | About 1,000 real animal bite centers (`type: "bite"`) in every region, from [Overture Maps](https://overturemaps.org) places data (release 2026-11-18.0, CDLA-Permissive-2.0). Public listings, **not checked one by one**: a place may have moved or closed |
 | `map3d.js` | 3D map: styles, terrain, pins and camera |
 | `vendor/maplibre-gl/` | MapLibre GL JS map library, included so no CDN is needed |
