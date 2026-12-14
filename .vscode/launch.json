@@ -1,24 +1,10 @@
 {
-  // Press F5 to open VetFinder PH. The first option needs nothing installed:
-  // it opens index.html straight from disk in Microsoft Edge (built into Windows).
   "version": "0.2.0",
   "configurations": [
     {
-      "type": "msedge",
-      "request": "launch",
-      "name": "Open in Edge (no server)",
-      "file": "${workspaceFolder}/index.html"
-    },
-    {
-      "type": "chrome",
-      "request": "launch",
-      "name": "Open in Chrome (no server)",
-      "file": "${workspaceFolder}/index.html"
-    },
-    {
       "type": "node",
       "request": "launch",
-      "name": "Run local server (needs Node.js)",
+      "name": "Run VetFinder PH",
       "program": "${workspaceFolder}/server.js",
       "serverReadyAction": {
         "pattern": "running at (https?://\\S+)",

@@ -41,11 +41,7 @@ function syncUrl() {
   if (state.open24h) p.set("open24h", "1");
   state.services.forEach((s) => p.append("service", s));
   if (sort.value !== "name") p.set("sort", sort.value);
-  try {
-    history.replaceState(null, "", p.toString() ? `?${p}` : location.pathname);
-  } catch {
-    // Some browsers block this for pages opened straight from disk (file://); filters still work.
-  }
+  history.replaceState(null, "", p.toString() ? `?${p}` : location.pathname);
 }
 
 // ---- Map (3D, see map3d.js) ----

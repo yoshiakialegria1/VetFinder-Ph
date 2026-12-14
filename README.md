@@ -2,26 +2,20 @@
 
 Find veterinary clinics in the Philippines. Search by name, city or service, filter by region, show only 24-hour clinics, and explore every clinic on a realistic 3D map with directions.
 
-## Run it
+## Run it in VS Code
 
-No installs and no server needed: the app is plain HTML, CSS and JavaScript.
-
-**Easiest:** double-click `index.html` in the project folder. It opens in your browser.
-
-**From VS Code:**
+You need [Node.js](https://nodejs.org) 18 or newer. There is nothing to install.
 
 1. Open the `VetFinder-Ph` folder in VS Code (**File → Open Folder…**). Open the folder itself, not a single file.
-2. Press **F5**. It opens `index.html` in Microsoft Edge. To use Chrome instead, open **Run and Debug** (Ctrl+Shift+D), pick **Open in Chrome (no server)** from the dropdown, then press F5.
+2. Press **F5** (or go to **Run and Debug → Run VetFinder PH**). Your browser opens the landing page at http://localhost:3000. The finder is at http://localhost:3000/find.html.
 
-The map, satellite view and terrain load from the internet, so you need to be online.
-
-**Optional: local server.** If you have [Node.js](https://nodejs.org) 18 or newer, pick **Run local server (needs Node.js)** in Run and Debug, or run:
+Or run it from the terminal (**Terminal → New Terminal**):
 
 ```bash
 npm start
 ```
 
-This opens http://localhost:3000. Use it when you later add features that browsers only allow on a server.
+With the **Live Server** extension installed, you can also right-click `index.html` and choose **Open with Live Server**.
 
 ## Finder links
 
