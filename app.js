@@ -6,7 +6,8 @@ const finder = $("finder"), viewToggle = $("view-toggle");
 const hasCoords = (c) => typeof c.lat === "number" && typeof c.lng === "number";
 const isMobile = () => matchMedia("(max-width: 860px)").matches;
 
-const state = { open24h: false, bite: false, services: new Set() };
+const PAGE = 60; // cards drawn at a time; "Show more" adds another page
+const state = { open24h: false, bite: false, services: new Set(), limit: PAGE };
 const isBite = (c) => c.type === "bite";
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -79,8 +80,16 @@ function showOnMap(id) {
 
 function highlightCard(id, scroll) {
   document.querySelectorAll(".card.active").forEach((el) => el.classList.remove("active"));
-  const card = document.querySelector(`.card[data-id="${id}"]`);
-  if (!card) return;
+  let card = document.querySelector(`.card[data-id="${id}"]`);
+  if (!card) {
+    // The card is further down than what is drawn so far: draw up to it.
+    const at = lastList.findIndex((c) => c.id === id);
+    if (at < 0) return;
+    state.limit = Math.ceil((at + 1) / PAGE) * PAGE;
+    render({ keepLimit: true, keepMap: true });
+    card = document.querySelector(`.card[data-id="${id}"]`);
+    if (!card) return;
+  }
   card.classList.add("active");
   if (scroll && !isMobile()) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
@@ -103,7 +112,8 @@ const sorters = {
   region: (a, b) => a.region.localeCompare(b.region) || a.city.localeCompare(b.city),
 };
 
-function render() {
+function render({ keepLimit = false, keepMap = false } = {}) {
+  if (!keepLimit) state.limit = PAGE;
   const q = search.value.trim().toLowerCase();
   const list = clinics
     .filter((c) => {
@@ -120,7 +130,7 @@ function render() {
   $("reset").hidden = !filtered;
   $("count").textContent = `${list.length} place${list.length === 1 ? "" : "s"} found`;
   $("results").innerHTML = list.length
-    ? list.map((c) => `
+    ? list.slice(0, state.limit).map((c) => `
       <article class="card" data-id="${c.id}" tabindex="0">
         <div class="card-top">
           <h2>${esc(c.name)}</h2>
@@ -135,13 +145,24 @@ function render() {
           ${hasCoords(c) ? `<a class="btn btn-ghost btn-sm" href="${directionsUrl(c)}" target="_blank" rel="noopener">${icon("nav")} Directions</a>` : ""}
           ${c.link ? `<a class="btn btn-ghost btn-sm" href="${esc(c.link)}" target="_blank" rel="noopener">Page</a>` : ""}
         </div>
-      </article>`).join("")
+      </article>`).join("") +
+      (list.length > state.limit ? `<button class="btn btn-ghost more" type="button" data-more>Show more (${list.length - state.limit} left)</button>` : "")
     : `<div class="empty">${icon("search")}<h3>Nothing matches</h3><p>Try a different search or clear the filters.</p>
        <button class="btn btn-ghost btn-sm" type="button" data-reset>Clear filters</button></div>`;
 
-  updateMap(list);
+  if (!keepMap) updateMap(list);
   syncChips();
   syncUrl();
+}
+
+// Add another page of cards without moving the map.
+function showMore() {
+  state.limit += PAGE;
+  const top = $("results").scrollTop;
+  const y = scrollY;
+  render({ keepLimit: true, keepMap: true });
+  $("results").scrollTop = top;
+  scrollTo(0, y);
 }
 
 function resetFilters() {
@@ -168,6 +189,7 @@ chips.addEventListener("click", (e) => {
 
 $("results").addEventListener("click", (e) => {
   if (e.target.closest("[data-reset]")) return resetFilters();
+  if (e.target.closest("[data-more]")) return showMore();
   if (e.target.closest("a")) return; // let call/directions links work
   const card = e.target.closest(".card");
   if (card) showOnMap(Number(card.dataset.id));
@@ -181,5 +203,5 @@ $("results").addEventListener("keydown", (e) => {
 });
 
 $("reset").addEventListener("click", resetFilters);
-[search, region, sort].forEach((el) => el.addEventListener("input", render));
+[search, region, sort].forEach((el) => el.addEventListener("input", () => render()));
 render();
