@@ -6,7 +6,8 @@ const finder = $("finder"), viewToggle = $("view-toggle");
 const hasCoords = (c) => typeof c.lat === "number" && typeof c.lng === "number";
 const isMobile = () => matchMedia("(max-width: 860px)").matches;
 
-const state = { open24h: false, services: new Set() };
+const state = { open24h: false, bite: false, services: new Set() };
+const isBite = (c) => c.type === "bite";
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 const icon = (name) => `<svg class="icon"><use href="#i-${name}"/></svg>`;
@@ -19,6 +20,7 @@ const directionsUrl = (c) => `https://www.openstreetmap.org/directions?to=${c.la
 const allServices = [...new Set(clinics.flatMap((c) => c.services))].sort();
 chips.innerHTML =
   `<button type="button" class="chip chip-urgent" data-open24h aria-pressed="false">${icon("clock")} Open 24h</button>` +
+  `<button type="button" class="chip chip-bite" data-bite aria-pressed="false">${icon("syringe")} Animal bite centers</button>` +
   allServices.map((s) => `<button type="button" class="chip" data-service="${esc(s)}" aria-pressed="false">${esc(s)}</button>`).join("");
 
 // Read filters from the URL (links from the landing page use these).
@@ -26,11 +28,13 @@ const params = new URLSearchParams(location.search);
 search.value = params.get("q") || "";
 if ([...region.options].some((o) => o.value === params.get("region"))) region.value = params.get("region");
 if (params.get("open24h") === "1") state.open24h = true;
+if (params.get("bite") === "1") state.bite = true;
 params.getAll("service").forEach((s) => allServices.includes(s) && state.services.add(s));
 if (params.get("sort")) sort.value = params.get("sort");
 
 function syncChips() {
   chips.querySelector("[data-open24h]").setAttribute("aria-pressed", state.open24h);
+  chips.querySelector("[data-bite]").setAttribute("aria-pressed", state.bite);
   chips.querySelectorAll("[data-service]").forEach((b) => b.setAttribute("aria-pressed", state.services.has(b.dataset.service)));
 }
 
@@ -39,6 +43,7 @@ function syncUrl() {
   if (search.value.trim()) p.set("q", search.value.trim());
   if (region.value) p.set("region", region.value);
   if (state.open24h) p.set("open24h", "1");
+  if (state.bite) p.set("bite", "1");
   state.services.forEach((s) => p.append("service", s));
   if (sort.value !== "name") p.set("sort", sort.value);
   try {
@@ -102,17 +107,18 @@ function render() {
   const q = search.value.trim().toLowerCase();
   const list = clinics
     .filter((c) => {
-      const text = [c.name, c.city, c.region, ...c.services].join(" ").toLowerCase();
+      const text = [c.name, c.city, c.region, isBite(c) ? "animal bite center rabies" : "vet clinic", ...c.services].join(" ").toLowerCase();
       return (!q || text.includes(q)) &&
         (!region.value || c.region === region.value) &&
         (!state.open24h || c.open24h) &&
+        (!state.bite || isBite(c)) &&
         [...state.services].every((s) => c.services.includes(s));
     })
     .sort(sorters[sort.value] || sorters.name);
 
-  const filtered = q || region.value || state.open24h || state.services.size;
+  const filtered = q || region.value || state.open24h || state.bite || state.services.size;
   $("reset").hidden = !filtered;
-  $("count").textContent = `${list.length} clinic${list.length === 1 ? "" : "s"} found`;
+  $("count").textContent = `${list.length} place${list.length === 1 ? "" : "s"} found`;
   $("results").innerHTML = list.length
     ? list.map((c) => `
       <article class="card" data-id="${c.id}" tabindex="0">
@@ -120,6 +126,7 @@ function render() {
           <h2>${esc(c.name)}</h2>
           ${c.open24h ? '<span class="badge badge-24">Open 24h</span>' : ""}
         </div>
+        ${isBite(c) ? `<p class="kind kind-bite">${icon("syringe")} Animal bite center</p>` : ""}
         <p class="loc">${icon("pin")} ${esc(c.city)}, ${esc(c.region)}</p>
         <ul class="tags">${c.services.map((s) => `<li class="tag">${esc(s)}</li>`).join("")}</ul>
         <div class="card-actions">
@@ -127,7 +134,7 @@ function render() {
           ${hasCoords(c) ? `<a class="btn btn-ghost btn-sm" href="${directionsUrl(c)}" target="_blank" rel="noopener">${icon("nav")} Directions</a>` : ""}
         </div>
       </article>`).join("")
-    : `<div class="empty">${icon("search")}<h3>No clinics match</h3><p>Try a different search or clear the filters.</p>
+    : `<div class="empty">${icon("search")}<h3>Nothing matches</h3><p>Try a different search or clear the filters.</p>
        <button class="btn btn-ghost btn-sm" type="button" data-reset>Clear filters</button></div>`;
 
   updateMap(list);
@@ -139,6 +146,7 @@ function resetFilters() {
   search.value = "";
   region.value = "";
   state.open24h = false;
+  state.bite = false;
   state.services.clear();
   render();
 }
@@ -148,6 +156,7 @@ chips.addEventListener("click", (e) => {
   const chip = e.target.closest(".chip");
   if (!chip) return;
   if (chip.hasAttribute("data-open24h")) state.open24h = !state.open24h;
+  else if (chip.hasAttribute("data-bite")) state.bite = !state.bite;
   else {
     const s = chip.dataset.service;
     state.services.has(s) ? state.services.delete(s) : state.services.add(s);

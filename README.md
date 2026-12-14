@@ -25,7 +25,7 @@ This opens http://localhost:3000. Use it when you later add features that browse
 
 ## Finder links
 
-The finder reads filters from the URL, so you can link straight to a search, for example `find.html?q=cebu`, `find.html?open24h=1`, `find.html?region=NCR` or `find.html?service=Vaccination`.
+The finder reads filters from the URL, so you can link straight to a search, for example `find.html?q=cebu`, `find.html?open24h=1`, `find.html?region=NCR`, `find.html?service=Vaccination` or `find.html?bite=1` (animal bite centers only).
 
 ## 3D map
 
@@ -52,7 +52,7 @@ To place a clinic on the map, give it `lat` and `lng` values in `data/clinics.js
 | `app.js` | Finder search, filters and map logic |
 | `styles.css` | Shared styles for both pages |
 | `icons.js` | Shared SVG icons |
-| `data/clinics.js` | Clinic list with `lat`/`lng` for the map (**sample data, not real clinics**) |
+| `data/clinics.js` | Vet clinics and animal bite centers (`type: "bite"`) with `lat`/`lng` for the map (**sample data, not real places**) |
 | `map3d.js` | 3D map: styles, terrain, pins and camera |
 | `vendor/maplibre-gl/` | MapLibre GL JS map library, included so no CDN is needed |
 | `server.js` | Small local web server, no dependencies |
