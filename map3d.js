@@ -48,7 +48,9 @@
   let styleName = "streets";
   let is3d = true;
   let onSelect = () => {};
-  const markers = new Map(); // clinic id -> { marker, el, clinic }
+  const places = new Map(); // clinic id -> clinic
+  const markers = new Map(); // clinic id -> { marker, el, clinic }, made the first time a pin is needed
+  let linkFns = {};
   let visibleIds = new Set();
   let activeId = null;
   // With hundreds of places, full pins are only drawn for the ones in view once you zoom in.
@@ -90,7 +92,7 @@
     return {
       type: "FeatureCollection",
       features: [...visibleIds].map((id) => {
-        const c = markers.get(id).clinic;
+        const c = places.get(id);
         return { type: "Feature", id, geometry: { type: "Point", coordinates: [c.lng, c.lat] }, properties: { id, kind: c.type === "bite" ? "bite" : c.open24h ? "open24h" : "vet" } };
       }),
     };
@@ -118,16 +120,14 @@
     if (!map) return;
     const bounds = map.getBounds();
     const inView = [...visibleIds].filter((id) => {
-      const c = markers.get(id).clinic;
+      const c = places.get(id);
       return bounds.contains([c.lng, c.lat]);
     });
     const usePins = inView.length <= MAX_PINS;
     const wanted = new Set(usePins ? inView : []);
     if (visibleIds.has(activeId)) wanted.add(activeId);
-    markers.forEach((m, id) => {
-      if (wanted.has(id)) m.marker.addTo(map);
-      else m.marker.remove();
-    });
+    markers.forEach((m, id) => wanted.has(id) || m.marker.remove());
+    wanted.forEach((id) => pin(id).marker.addTo(map));
     if (map.getLayer("place-dots")) map.setLayoutProperty("place-dots", "visibility", usePins ? "none" : "visible");
   }
 
@@ -149,6 +149,23 @@
     el.setAttribute("aria-label", bite ? `${clinic.name}, animal bite center` : clinic.name);
     el.innerHTML = `<span class="pin-head"><svg class="icon"><use href="#i-${bite ? "syringe" : "paw"}"/></svg></span>`;
     return el;
+  }
+
+  // Get the pin for a place, building it (and its popup) the first time it is needed.
+  function pin(id) {
+    if (markers.has(id)) return markers.get(id);
+    const c = places.get(id);
+    const el = makePin(c);
+    el.classList.toggle("is-active", id === activeId);
+    const popup = new maplibregl.Popup({ offset: 38, maxWidth: "290px", focusAfterOpen: false }).setHTML(popupHtml(c, linkFns.telHref, linkFns.directionsUrl));
+    const marker = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([c.lng, c.lat]).setPopup(popup);
+    el.addEventListener("click", () => {
+      setActive(id);
+      onSelect(id);
+    });
+    const m = { marker, el, clinic: c };
+    markers.set(id, m);
+    return m;
   }
 
   function popupHtml(c, telHref, directionsUrl) {
@@ -275,27 +292,19 @@
         console.warn("Map:", e.error?.message || e);
       });
 
-      clinics.filter(hasCoords).forEach((c) => {
-        const el = makePin(c);
-        const popup = new maplibregl.Popup({ offset: 38, maxWidth: "290px", focusAfterOpen: false }).setHTML(popupHtml(c, opts.telHref, opts.directionsUrl));
-        const marker = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([c.lng, c.lat]).setPopup(popup);
-        el.addEventListener("click", () => {
-          setActive(c.id);
-          onSelect(c.id);
-        });
-        markers.set(c.id, { marker, el, clinic: c });
-      });
+      linkFns = opts;
+      clinics.filter(hasCoords).forEach((c) => places.set(c.id, c));
       return true;
     },
 
     /** Show only these clinics and frame them. */
     show(list) {
       if (!map) return;
-      visibleIds = new Set(list.filter((c) => markers.has(c.id)).map((c) => c.id));
+      visibleIds = new Set(list.filter((c) => places.has(c.id)).map((c) => c.id));
       map.getSource("places")?.setData(dotData());
       syncPins();
 
-      const shown = [...visibleIds].map((id) => markers.get(id).clinic);
+      const shown = [...visibleIds].map((id) => places.get(id));
       flightId++;
       map.stop();
       if (shown.length === 0) {
@@ -312,8 +321,8 @@
 
     /** Fly to one clinic, close enough to see 3D buildings, and open its popup. */
     focus(id) {
-      const m = markers.get(id);
-      if (!map || !m) return;
+      if (!map || !places.has(id)) return;
+      const m = pin(id);
       closePopups();
       setActive(id);
       m.marker.addTo(map);
