@@ -107,7 +107,7 @@ function render() {
   const q = search.value.trim().toLowerCase();
   const list = clinics
     .filter((c) => {
-      const text = [c.name, c.city, c.region, isBite(c) ? "animal bite center rabies" : "vet clinic", ...c.services].join(" ").toLowerCase();
+      const text = [c.name, c.city, c.address || "", c.region, isBite(c) ? "animal bite center rabies" : "vet clinic", ...c.services].join(" ").toLowerCase();
       return (!q || text.includes(q)) &&
         (!region.value || c.region === region.value) &&
         (!state.open24h || c.open24h) &&
@@ -128,10 +128,12 @@ function render() {
         </div>
         ${isBite(c) ? `<p class="kind kind-bite">${icon("syringe")} Animal bite center</p>` : ""}
         <p class="loc">${icon("pin")} ${esc(c.city)}, ${esc(c.region)}</p>
+        ${c.address ? `<p class="addr">${esc(c.address)}</p>` : ""}
         <ul class="tags">${c.services.map((s) => `<li class="tag">${esc(s)}</li>`).join("")}</ul>
         <div class="card-actions">
-          <a class="btn btn-primary btn-sm" href="${telHref(c.phone)}">${icon("phone")} ${esc(c.phone)}</a>
+          ${c.phone ? `<a class="btn btn-primary btn-sm" href="${telHref(c.phone)}">${icon("phone")} ${esc(c.phone)}</a>` : ""}
           ${hasCoords(c) ? `<a class="btn btn-ghost btn-sm" href="${directionsUrl(c)}" target="_blank" rel="noopener">${icon("nav")} Directions</a>` : ""}
+          ${c.link ? `<a class="btn btn-ghost btn-sm" href="${esc(c.link)}" target="_blank" rel="noopener">Page</a>` : ""}
         </div>
       </article>`).join("")
     : `<div class="empty">${icon("search")}<h3>Nothing matches</h3><p>Try a different search or clear the filters.</p>

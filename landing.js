@@ -6,6 +6,7 @@
 
   document.getElementById("stat-clinics").textContent = clinics.length;
   document.getElementById("stat-regions").textContent = Object.keys(byRegion).length;
+  document.getElementById("stat-bite").textContent = (window.CLINICS || []).length - clinics.length;
   document.getElementById("stat-24h").textContent = clinics.filter((c) => c.open24h).length;
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));

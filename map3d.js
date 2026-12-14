@@ -50,6 +50,11 @@
   let onSelect = () => {};
   const markers = new Map(); // clinic id -> { marker, el, clinic }
   let visibleIds = new Set();
+  let activeId = null;
+  // With hundreds of places, full pins are only drawn for the ones in view once you zoom in.
+  // Further out, every place is a small dot (drawn by the map itself, so it stays fast).
+  const MAX_PINS = 80;
+  const DOT_COLORS = { bite: "#7c3aed", open24h: "#dc2626", vet: "#0f766e" };
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   const hasCoords = (c) => typeof c.lat === "number" && typeof c.lng === "number";
@@ -78,6 +83,52 @@
       );
     }
     applyTerrain();
+    addDots();
+  }
+
+  function dotData() {
+    return {
+      type: "FeatureCollection",
+      features: [...visibleIds].map((id) => {
+        const c = markers.get(id).clinic;
+        return { type: "Feature", id, geometry: { type: "Point", coordinates: [c.lng, c.lat] }, properties: { id, kind: c.type === "bite" ? "bite" : c.open24h ? "open24h" : "vet" } };
+      }),
+    };
+  }
+
+  function addDots() {
+    if (map.getSource("places")) return;
+    map.addSource("places", { type: "geojson", data: dotData() });
+    map.addLayer({
+      id: "place-dots",
+      type: "circle",
+      source: "places",
+      paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 3, 10, 6, 14, 8],
+        "circle-color": ["match", ["get", "kind"], "bite", DOT_COLORS.bite, "open24h", DOT_COLORS.open24h, DOT_COLORS.vet],
+        "circle-stroke-color": "#fff",
+        "circle-stroke-width": 1.5,
+      },
+    });
+    syncPins();
+  }
+
+  // Draw full pins when few enough places are in view, otherwise leave them as dots.
+  function syncPins() {
+    if (!map) return;
+    const bounds = map.getBounds();
+    const inView = [...visibleIds].filter((id) => {
+      const c = markers.get(id).clinic;
+      return bounds.contains([c.lng, c.lat]);
+    });
+    const usePins = inView.length <= MAX_PINS;
+    const wanted = new Set(usePins ? inView : []);
+    if (visibleIds.has(activeId)) wanted.add(activeId);
+    markers.forEach((m, id) => {
+      if (wanted.has(id)) m.marker.addTo(map);
+      else m.marker.remove();
+    });
+    if (map.getLayer("place-dots")) map.setLayoutProperty("place-dots", "visibility", usePins ? "none" : "visible");
   }
 
   function applyTerrain() {
@@ -104,9 +155,9 @@
     return `
       <h3>${esc(c.name)}</h3>
       ${c.type === "bite" ? '<p class="kind kind-bite">Animal bite center</p>' : ""}
-      <p>${esc(c.city)}, ${esc(c.region)}${c.open24h ? " · <strong style='color:#dc2626'>Open 24h</strong>" : ""}</p>
+      <p>${c.address ? esc(c.address) + "<br>" : ""}${esc(c.city)}, ${esc(c.region)}${c.open24h ? " · <strong style='color:#dc2626'>Open 24h</strong>" : ""}</p>
       <div class="popup-actions">
-        <a class="btn btn-primary btn-sm" href="${telHref(c.phone)}"><svg class="icon"><use href="#i-phone"/></svg> Call</a>
+        ${c.phone ? `<a class="btn btn-primary btn-sm" href="${telHref(c.phone)}"><svg class="icon"><use href="#i-phone"/></svg> Call</a>` : ""}
         <a class="btn btn-ghost btn-sm" href="${directionsUrl(c)}" target="_blank" rel="noopener"><svg class="icon"><use href="#i-nav"/></svg> Directions</a>
       </div>`;
   }
@@ -133,6 +184,7 @@
   }
 
   function setActive(id) {
+    activeId = id;
     markers.forEach((m, key) => m.el.classList.toggle("is-active", key === id));
   }
 
@@ -202,6 +254,14 @@
         styleLoaded = true;
         addTerrainLayers();
       });
+      map.on("moveend", syncPins);
+      map.on("click", "place-dots", (e) => {
+        const id = e.features[0].properties.id;
+        onSelect(id);
+        VetMap.focus(id);
+      });
+      map.on("mouseenter", "place-dots", () => (map.getCanvas().style.cursor = "pointer"));
+      map.on("mouseleave", "place-dots", () => (map.getCanvas().style.cursor = ""));
       map.on("error", (e) => {
         // If the street style itself can't be downloaded, fall back to the built-in satellite style.
         if (!styleLoaded && styleName === "streets") {
@@ -232,10 +292,8 @@
     show(list) {
       if (!map) return;
       visibleIds = new Set(list.filter((c) => markers.has(c.id)).map((c) => c.id));
-      markers.forEach((m, id) => {
-        if (visibleIds.has(id)) m.marker.addTo(map);
-        else m.marker.remove();
-      });
+      map.getSource("places")?.setData(dotData());
+      syncPins();
 
       const shown = [...visibleIds].map((id) => markers.get(id).clinic);
       flightId++;
@@ -258,6 +316,7 @@
       if (!map || !m) return;
       closePopups();
       setActive(id);
+      m.marker.addTo(map);
       flightId++; // so the flight being interrupted doesn't run its finishing step
       map.stop();
       const center = [m.clinic.lng, m.clinic.lat];
